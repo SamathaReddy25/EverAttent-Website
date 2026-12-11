@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://everattent.com/sitemap.xml
