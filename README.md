@@ -1,6 +1,6 @@
 # EverAttent Website
 
-Approved v2.0 marketing site for EverAttent. Static, responsive HTML and CSS with 10 industry solution pages. Separate from the AIReceptionist application; no backend, database, API keys, forms, analytics or runtime JavaScript are required.
+Approved v2.0 marketing site for EverAttent. Static, responsive HTML and CSS with 10 industry solution pages. Separate from the AIReceptionist application; no backend, database, API keys, forms or analytics are required. The only script is the support chat (below).
 
 ## Local validation
 
@@ -24,3 +24,16 @@ Review the generated workers.dev address before adding custom domains. A workers
 The site describes a pre-launch platform and intended capabilities, not a live production service. Restaurants and apartments are initial priorities. Healthcare features are subject to compliance readiness. Review legal, privacy and brand clearance before launch. The informational contact link uses hello@everattent.com; outbound email setup is separate.
 
 Do not commit secrets, personal data, or backend credentials. Keep changes focused and use pull requests for future updates.
+
+## Support chat
+
+Every page loads `public/assets/support-chat.js` (`<script src="/assets/support-chat.js" data-api="https://app.everattent.com" defer>`). The "Need help? Chat with us" button opens a guided chat: name, email, business (optional), phone (optional), topic and description. On "Send ticket" it posts to `POST {data-api}/support/tickets` on the AIReceptionist API, and the visitor gets a reference such as `EA-1A2B3C4D`. The team handles tickets in **AIReceptionist admin → Support tickets** (see AIReceptionist `docs/project/support-tickets.md`).
+
+- If the API is unreachable, busy or rate-limited, the chat offers a pre-filled email to hello@everattent.com instead, so no question is lost.
+- No cookies, storage, analytics or HTML injection: visitor text is shown with `textContent` only. `npm run check` enforces this.
+- `_headers` allows same-origin scripts and `connect-src` to the support API only. If the API moves, change `data-api` on every page and `connect-src` together; `npm run check` verifies they match.
+- The chat only works once the API is publicly deployed with migration 372 and `SUPPORT_ALLOWED_ORIGINS` includes this site.
+
+## Testimonials
+
+`index.html` contains a hidden `#testimonials` section. Publish only real customer quotes, with each person's written permission to be named: add `<figure class="testimonial" data-consent="written">` entries, then remove `hidden`. `npm run check` refuses a visible section without consent markers. Never invent quotes.
