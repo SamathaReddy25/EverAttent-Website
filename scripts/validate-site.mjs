@@ -61,4 +61,7 @@ if (!/\shidden(="")?[\s>]/.test(t[0].split('>')[0] + '>')) {
   assert.ok(quotes.length > 0 && quotes.every(q => /data-consent="written"/.test(q[1])), 'Visible testimonials need data-consent="written" on every quote');
 }
 assert.ok(read('privacy/index.html').includes('support chat'), 'Privacy page must describe the support chat');
+// Demo video: labelled as a demo, with a transcript, small enough for the page.
+assert.ok(home.includes('fictional salon') && home.includes('class="transcript"'), 'Demo video needs its demo label and transcript');
+assert.ok(statSync(join(pub,'assets/everattent-demo.mp4')).size < 5_000_000, 'Demo video should stay under 5 MB');
 console.log(`PASS: ${files.length} HTML pages, ${links} internal links/assets, sitemap, redirects, headers and Wrangler configuration.`);
