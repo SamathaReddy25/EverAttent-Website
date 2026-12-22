@@ -42,4 +42,26 @@ const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[
 assert.deepEqual([...urls].sort(), ['https://everattent.com/',...slugs.map(s=>`https://everattent.com/${s}/`)].sort());
 assert.ok(read('robots.txt').includes('Sitemap: https://everattent.com/sitemap.xml'));
 assert.ok(!readdirSync(pub,{recursive:true}).some(p=>/(^|\/)(\.env|\.git|\.dev\.vars)(\.|\/|$)/.test(p)), 'Sensitive file in public directory');
+// Support chat: present on every page, allowed by the CSP, talking only to the configured API.
+assert.ok(existsSync(join(pub,'assets/support-chat.js')),'Missing support chat script');
+const chatTag = /<script src="\/assets\/support-chat\.js" data-api="(https:\/\/[a-z0-9.-]+)" defer><\/script>/;
+const apis = new Set(files.map(f => { const m = read(f).match(chatTag); assert.ok(m, `${f}: support chat script missing`); return m[1]; }));
+assert.equal(apis.size, 1, 'All pages must use the same support API');
+const csp = read('_headers').match(/Content-Security-Policy: (.*)/)[1];
+assert.match(csp, /script-src 'self';/, 'CSP must allow only same-origin scripts');
+assert.ok(csp.includes(`connect-src 'self' ${[...apis][0]};`), 'CSP connect-src must allow exactly the support API');
+const chat = read('assets/support-chat.js');
+assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|eval\(|localStorage|sessionStorage|document\.cookie/.test(chat), 'Chat must not use HTML injection, eval, storage or cookies');
+// Testimonials: hidden unless every entry carries written consent (never invented quotes).
+const home = read('index.html');
+const t = home.match(/<section[^>]*id="testimonials"[^>]*>[\s\S]*?<\/section>/);
+assert.ok(t, 'Testimonials section missing');
+if (!/\shidden(="")?[\s>]/.test(t[0].split('>')[0] + '>')) {
+  const quotes = [...t[0].matchAll(/<figure class="testimonial"([^>]*)>/g)];
+  assert.ok(quotes.length > 0 && quotes.every(q => /data-consent="written"/.test(q[1])), 'Visible testimonials need data-consent="written" on every quote');
+}
+assert.ok(read('privacy/index.html').includes('support chat'), 'Privacy page must describe the support chat');
+// Demo video: labelled as a demo, with a transcript, small enough for the page.
+assert.ok(home.includes('fictional salon') && home.includes('class="transcript"'), 'Demo video needs its demo label and transcript');
+assert.ok(statSync(join(pub,'assets/everattent-demo.mp4')).size < 5_000_000, 'Demo video should stay under 5 MB');
 console.log(`PASS: ${files.length} HTML pages, ${links} internal links/assets, sitemap, redirects, headers and Wrangler configuration.`);
