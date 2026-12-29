@@ -37,3 +37,7 @@ Every page loads `public/assets/support-chat.js` (`<script src="/assets/support-
 ## Testimonials
 
 `index.html` contains a hidden `#testimonials` section. Publish only real customer quotes, with each person's written permission to be named: add `<figure class="testimonial" data-consent="written">` entries, then remove `hidden`. `npm run check` refuses a visible section without consent markers. Never invent quotes.
+
+## Website booking-call video
+
+The scripted fictional salon demo is prerecorded, not a live-call benchmark. The revised MP4 uses Deepgram Aura-2 Thalia (`aura-2-thalia-en`) for the five receptionist replies and Aura-2 Iris (`aura-2-iris-en`, generated at 1.10× speed) for the three customer replies. The owner-approved conversation demonstrates a service inquiry, women’s haircut pricing, appointment request, keypad read-back, owner approval, and consent-based SMS confirmation. The original narrator, keypad tone and visual design are retained; visual messages and transcript match the updated dialogue, and turn gaps are edited for illustrative pacing. No API keys, live synthesis, provider calls from the browser, or application/backend changes are needed. The video is 1280×720 H.264/AAC with fast-start MP4 optimization. The 59.967-second preview was reviewed and explicitly approved by the owner before release.
